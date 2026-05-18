@@ -1,0 +1,16 @@
+// ─────────────────────────────────────────────
+// AGREGA ESTE MODELO AL FINAL DE schema.prisma
+// ─────────────────────────────────────────────
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────────────────────────
+// LUEGO EJECUTA EN LA CARPETA backend/:
+//   npm run db:push
+// ─────────────────────────────────────────────

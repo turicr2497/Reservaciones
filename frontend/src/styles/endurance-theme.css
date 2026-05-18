@@ -1,0 +1,159 @@
+/* ============================================
+   ENDURANCE GYM — Design System / Color Palette
+   Fit · Wellness · Exploration
+   ============================================ */
+
+:root {
+  /* ── Core Brand Colors ── */
+  --red:           #E8192C;   /* Rojo Endurance — botones primarios, badges, acentos */
+  --red-dark:      #C0141F;   /* Rojo oscuro — hover states */
+  --red-muted:     rgba(232, 25, 44, 0.15); /* Fondo rojo suave */
+
+  --navy:          #0D1B2E;   /* Azul marino — fondo principal */
+  --navy-mid:      #132338;   /* Azul marino medio — cards */
+  --navy-light:    #1C3050;   /* Azul marino claro — surfaces secundarias */
+
+  --silver:        #9AA5B4;   /* Plateado/gris — texto secundario, bordes */
+  --silver-light:  #C8D0DA;   /* Gris claro — elementos decorativos */
+  --silver-dark:   #4A5568;   /* Gris oscuro — bordes */
+
+  --white:         #FFFFFF;
+  --off-white:     #EEF2F7;   /* Blanco suave — texto sobre fondo oscuro */
+
+  /* ── Semantic Aliases ── */
+  --bg:            var(--navy);
+  --surface:       var(--navy-mid);
+  --surface2:      var(--navy-light);
+  --border:        rgba(154, 165, 180, 0.2);
+  --border-strong: rgba(154, 165, 180, 0.4);
+
+  --text:          var(--off-white);
+  --text-strong:   var(--white);
+  --muted:         var(--silver);
+
+  /* ── Status Colors ── */
+  --success:       #4ADE80;
+  --warning:       #F5A623;
+  --error:         var(--red);
+
+  /* ── Shadows & Effects ── */
+  --shadow-red:    0 4px 20px rgba(232, 25, 44, 0.35);
+  --shadow-card:   0 2px 12px rgba(0, 0, 0, 0.4);
+  --shadow-deep:   0 8px 32px rgba(0, 0, 0, 0.6);
+
+  /* ── Typography ── */
+  --font-display:  'Barlow Condensed', 'Arial Narrow', sans-serif; /* Títulos / headings */
+  --font-body:     'Barlow', 'Helvetica Neue', sans-serif;          /* Cuerpo de texto */
+  --font-mono:     'JetBrains Mono', monospace;
+
+  /* ── Spacing & Radius ── */
+  --radius-sm:     6px;
+  --radius-md:     10px;
+  --radius-lg:     16px;
+  --radius-xl:     24px;
+
+  /* ── Transitions ── */
+  --transition:    all 0.15s ease;
+  --transition-md: all 0.25s ease;
+}
+
+/* ============================================
+   Base resets para usar con la paleta
+   ============================================ */
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.badge-active   { background: rgba(74,222,128,0.15); color: #4ADE80; border: 1px solid rgba(74,222,128,0.3); }
+.badge-expired  { background: rgba(232,25,44,0.12);  color: var(--red); border: 1px solid rgba(232,25,44,0.25); }
+.badge-pending  { background: rgba(245,166,35,0.12); color: var(--warning); border: 1px solid rgba(245,166,35,0.25); }
+
+/* Botón primario */
+.btn-primary {
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 10px 20px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: var(--shadow-red);
+}
+.btn-primary:hover {
+  background: var(--red-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(232,25,44,0.45);
+}
+
+/* Botón secundario */
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 10px 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-secondary:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--red-muted);
+}
+
+/* Inputs */
+input, select, textarea {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  transition: var(--transition);
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(232,25,44,0.12);
+}
+
+/* Divider */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 16px 0;
+}

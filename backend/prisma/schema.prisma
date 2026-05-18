@@ -1,0 +1,287 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id            Int          @id @default(autoincrement())
+  name          String
+  slug          String       @unique
+  type          BusinessType
+  phone         String?
+  email         String?
+  address       String?
+  logoUrl       String?
+  timezone      String       @default("America/Costa_Rica")
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  users                  User[]
+  employees              Employee[]
+  services               Service[]
+  schedules              Schedule[]
+  reservations           Reservation[]
+  plans                  Plan[]
+  subscriptions          Subscription[]
+  settings               Setting[]
+  emailTemplates         EmailTemplate[]
+  whatsappSessions       WhatsappSession[]
+  whatsappMessages       WhatsappMessage[]
+  whatsappConversations  WhatsappConversation[]
+
+  @@map("tenants")
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int?
+  name        String
+  email       String
+  password    String
+  phone       String?
+  role        Role     @default(USER)
+  isActive    Boolean  @default(true)
+  whatsappBot Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant                Tenant?                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscriptions         Subscription[]
+  reservations          Reservation[]
+  whatsappMessages      WhatsappMessage[]
+  whatsappConversations WhatsappConversation[]
+
+  @@unique([tenantId, email])
+  @@map("users")
+}
+
+model Employee {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int
+  name      String
+  specialty String?
+  avatarUrl String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schedules    Schedule[]
+  reservations Reservation[]
+
+  @@map("employees")
+}
+
+model Service {
+  id               Int      @id @default(autoincrement())
+  tenantId         Int
+  name             String
+  description      String?  @db.Text
+  duration         Int      @default(60)
+  capacity         Int      @default(1)
+  requiresEmployee Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schedules    Schedule[]
+  reservations Reservation[]
+
+  @@map("services")
+}
+
+model Schedule {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int
+  employeeId  Int?
+  serviceId   Int?
+  label       String
+  startTime   String
+  endTime     String
+  days        String   @default("1,2,3,4,5")
+  maxCapacity Int      @default(1)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employee     Employee?     @relation(fields: [employeeId], references: [id])
+  service      Service?      @relation(fields: [serviceId], references: [id])
+  reservations Reservation[]
+
+  @@map("schedules")
+}
+
+model Reservation {
+  id         Int               @id @default(autoincrement())
+  tenantId   Int
+  userId     Int
+  scheduleId Int
+  serviceId  Int?
+  employeeId Int?
+  date       DateTime          @db.Date
+  startTime  String?
+  endTime    String?
+  status     ReservationStatus @default(CONFIRMED)
+  notes      String?           @db.Text
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedule Schedule  @relation(fields: [scheduleId], references: [id])
+  service  Service?  @relation(fields: [serviceId], references: [id])
+  employee Employee? @relation(fields: [employeeId], references: [id])
+
+  @@unique([tenantId, userId, date, scheduleId])
+  @@map("reservations")
+}
+
+model Plan {
+  id           Int      @id @default(autoincrement())
+  tenantId     Int
+  name         String
+  daysPerWeek  Int      @default(5)
+  durationDays Int      @default(30)
+  description  String?  @db.Text
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id        Int                @id @default(autoincrement())
+  tenantId  Int
+  userId    Int
+  planId    Int
+  startDate DateTime
+  endDate   DateTime
+  status    SubscriptionStatus @default(ACTIVE)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  @@map("subscriptions")
+}
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int
+  key       String
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key])
+  @@map("settings")
+}
+
+model EmailTemplate {
+  id        Int       @id @default(autoincrement())
+  tenantId  Int
+  type      EmailType
+  subject   String
+  body      String    @db.LongText
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, type])
+  @@map("email_templates")
+}
+
+model WhatsappSession {
+  id        String   @id
+  tenantId  Int
+  data      String   @db.LongText
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("whatsapp_sessions")
+}
+
+model WhatsappMessage {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int
+  userId    Int
+  sender    String
+  text      String   @db.Text
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId])
+  @@map("whatsapp_messages")
+}
+
+model WhatsappConversation {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int
+  userId    Int
+  jid       String
+  step      String   @default("menu")
+  data      Json?
+  updatedAt DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, jid])
+  @@map("whatsapp_conversations")
+}
+
+enum BusinessType {
+  GYM
+  BARBERIA
+  SALON
+  CANCHA
+  CONSULTORIO
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  STAFF
+  USER
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+  ATTENDED
+  NO_SHOW
+}
+
+enum EmailType {
+  RESERVATION_CONFIRMATION
+  RESERVATION_CANCELLATION
+  SUBSCRIPTION_EXPIRY
+  RESERVATION_REMINDER
+}
